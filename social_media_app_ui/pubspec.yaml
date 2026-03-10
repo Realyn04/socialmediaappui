@@ -5,22 +5,31 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.10.4
+  sdk: '>=3.10.4 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.8
+  # Firebase Packages
+  firebase_core: ^3.1.1
+  firebase_auth: ^5.1.2
+  cloud_firestore: ^5.0.2
+  firebase_storage: ^12.0.1
 
-  # ADDED PACKAGES FOR VIDEO AND API
+  # Media and API Packages
+  image_picker: ^1.1.2
   video_player: ^2.8.2
   http: ^1.2.1
+  cupertino_icons: ^1.0.8
+
+  # DAGDAG ITO PARA SA MASONRY GRID:
+  flutter_staggered_grid_view: ^0.7.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
+  flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true

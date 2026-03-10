@@ -1,283 +1,215 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
-import 'package:http/http.dart' as http;
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const InstagramApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class InstagramApp extends StatelessWidget {
+  const InstagramApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      title: 'Instagram Explore',
       theme: ThemeData(
+        primaryColor: Colors.white,
+        scaffoldBackgroundColor: Colors.white,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          elevation: 0.5,
+        ),
         useMaterial3: true,
-        colorSchemeSeed: Colors.blueAccent,
       ),
-      home: const SocialMediaUI(),
+      home: const InstagramExploreScreen(),
     );
   }
 }
 
-class SocialMediaUI extends StatefulWidget {
-  const SocialMediaUI({super.key});
+class InstagramExploreScreen extends StatefulWidget {
+  const InstagramExploreScreen({super.key});
 
   @override
-  State<SocialMediaUI> createState() => _SocialMediaUIState();
+  State<InstagramExploreScreen> createState() => _InstagramExploreScreenState();
 }
 
-class _SocialMediaUIState extends State<SocialMediaUI> {
-  int _selectedIndex = 0;
-
-  // Function para sa Logout
-  void _handleLogout() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Logout"),
-        content: const Text("Sigurado ka ba na gusto mong lumabas?"),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text("Hindi")),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Naka-logout na!")),
-              );
-            },
-            child: const Text("Oo", style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-  }
+class _InstagramExploreScreenState extends State<InstagramExploreScreen> {
+  // DATA: Instagram Style Explore Posts
+  final List<Map<String, dynamic>> instaPosts = [
+    {
+      'username': 'travel_junkie',
+      'profilePic': 'https://i.pravatar.cc/150?img=1',
+      'imageUrl': 'https://picsum.photos/id/1016/400/600',
+      'likes': '1,204',
+      'isVideo': false,
+    },
+    {
+      'username': 'chef_master',
+      'profilePic': 'https://i.pravatar.cc/150?img=2',
+      'imageUrl': 'https://picsum.photos/id/1015/400/300',
+      'likes': '850',
+      'isVideo': true,
+    },
+    {
+      'username': 'fitness_pro',
+      'profilePic': 'https://i.pravatar.cc/150?img=3',
+      'imageUrl': 'https://picsum.photos/id/1011/400/500',
+      'likes': '2,300',
+      'isVideo': false,
+    },
+    {
+      'username': 'tech_reviews',
+      'profilePic': 'https://i.pravatar.cc/150?img=4',
+      'imageUrl': 'https://picsum.photos/id/1024/400/700',
+      'likes': '15k',
+      'isVideo': true,
+    },
+    {
+      'username': 'nature_pics',
+      'profilePic': 'https://i.pravatar.cc/150?img=5',
+      'imageUrl': 'https://picsum.photos/id/1040/400/400',
+      'likes': '900',
+      'isVideo': false,
+    },
+    {
+      'username': 'fashion_style',
+      'profilePic': 'https://i.pravatar.cc/150?img=6',
+      'imageUrl': 'https://picsum.photos/id/1050/400/650',
+      'likes': '4,100',
+      'isVideo': false,
+    },
+    {
+      'username': 'art_gallery',
+      'profilePic': 'https://i.pravatar.cc/150?img=7',
+      'imageUrl': 'https://picsum.photos/id/1053/400/450',
+      'likes': '3,405',
+      'isVideo': false,
+    },
+    {
+      'username': 'wanderlust',
+      'profilePic': 'https://i.pravatar.cc/150?img=8',
+      'imageUrl': 'https://picsum.photos/id/1062/400/550',
+      'likes': '10k',
+      'isVideo': true,
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("INSTAGRAM", style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 2)),
-        centerTitle: false,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
+        title: const Text(
+          'Explore',
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+        ),
         actions: [
-          // NOTIFICATION BUTTON
-          IconButton(
-            icon: const Icon(Icons.notifications_none_rounded),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Wala pang bagong notifications.")),
+          IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: () {}),
+          IconButton(icon: const Icon(Icons.more_horiz), onPressed: () {}),
+        ],
+      ),
+      body: MasonryGridView.count(
+        crossAxisCount: 2, // 2 columns para magmukhang explore page
+        mainAxisSpacing: 4,
+        crossAxisSpacing: 4,
+        padding: const EdgeInsets.all(4),
+        itemCount: instaPosts.length,
+        itemBuilder: (context, index) {
+          return _buildInstaCard(instaPosts[index]);
+        },
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Colors.black,
+        unselectedItemColor: Colors.grey,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
+        currentIndex: 1, // Explore tab
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search, size: 30), label: 'Explore'),
+          BottomNavigationBarItem(icon: Icon(Icons.add_box_outlined), label: 'Add'),
+          BottomNavigationBarItem(icon: Icon(Icons.video_library_outlined), label: 'Reels'),
+          BottomNavigationBarItem(icon: Icon(Icons.account_circle_outlined), label: 'Profile'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInstaCard(Map<String, dynamic> post) {
+    return Stack(
+      children: [
+        // MAIN IMAGE
+        ClipRRect(
+          borderRadius: BorderRadius.circular(2),
+          child: Image.network(
+            post['imageUrl'],
+            fit: BoxFit.cover,
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return Container(
+                height: 200,
+                color: Colors.grey[100],
+                child: const Center(child: CircularProgressIndicator(strokeWidth: 2, color: Colors.grey)),
               );
             },
           ),
-          // LOGOUT BUTTON
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
-            onPressed: _handleLogout,
-          ),
-        ],
-      ),
-      body: ListView(
-        children: const [
-          PostWidget(
-            username: "MELAN",
-            caption: "Enjoying my day! ☀️",
-            imageUrl: "https://picsum.photos/400/300?random=1",
-          ),
-          VideoPostWidget(
-            username: "REALYN",
-            caption: "Check out this cool video! 🎥",
-            videoUrl: "https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4",
-          ),
-          PostWidget(
-            username: "ANGEL GRACE",
-            caption: "Workout mode 💪",
-            imageUrl: "https://picsum.photos/400/300?random=3",
-          ),
-          VideoPostWidget(
-            username: "DONNA",
-            caption: "Nature is beautiful 🌿",
-            videoUrl: "https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4",
-          ),
-          PostWidget(
-            username: "ARVI",
-            caption: "Late night coding 💻",
-            imageUrl: "https://picsum.photos/400/300?random=5",
-          ),
-          VideoPostWidget(
-            username: "CYRA",
-            caption: "Relaxing vibes ✨",
-            videoUrl: "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-          ),
-        ],
-      ),
-      // BOTTOM NAVIGATION BUTTONS
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: (index) => setState(() => _selectedIndex = index),
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.blueAccent,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home_filled), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.search), label: "Search"),
-          BottomNavigationBarItem(icon: Icon(Icons.add_box_outlined), label: "Post"),
-          BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: "Profile"),
-        ],
-      ),
-    );
-  }
-}
-
-// --- COMMON ACTION BUTTONS (LIKE, COMMENT, SHARE) ---
-class PostActionButtons extends StatefulWidget {
-  const PostActionButtons({super.key});
-
-  @override
-  State<PostActionButtons> createState() => _PostActionButtonsState();
-}
-
-class _PostActionButtonsState extends State<PostActionButtons> {
-  bool isLiked = false;
-  bool isSaved = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          icon: Icon(isLiked ? Icons.favorite : Icons.favorite_border, color: isLiked ? Colors.red : Colors.black),
-          onPressed: () => setState(() => isLiked = !isLiked),
         ),
-        IconButton(icon: const Icon(Icons.chat_bubble_outline), onPressed: () {}),
-        IconButton(icon: const Icon(Icons.send_outlined), onPressed: () {}),
-        const Spacer(),
-        IconButton(
-          icon: Icon(isSaved ? Icons.bookmark : Icons.bookmark_border),
-          onPressed: () => setState(() => isSaved = !isSaved),
-        ),
-      ],
-    );
-  }
-}
 
-// --- WIDGET PARA SA IMAGE POST ---
-class PostWidget extends StatelessWidget {
-  final String username;
-  final String caption;
-  final String imageUrl;
-
-  const PostWidget({super.key, required this.username, required this.caption, required this.imageUrl});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          leading: CircleAvatar(
-            backgroundImage: NetworkImage("https://i.pravatar.cc/150?u=$username"),
+        // VIDEO ICON (KUNG REEL/VIDEO ANG POST)
+        if (post['isVideo'])
+          const Positioned(
+            top: 8,
+            right: 8,
+            child: Icon(Icons.play_circle_outline, color: Colors.white, size: 28),
           ),
-          title: Text(username, style: const TextStyle(fontWeight: FontWeight.bold)),
-          trailing: const Icon(Icons.more_horiz),
-        ),
-        Image.network(imageUrl, width: double.infinity, height: 300, fit: BoxFit.cover),
-        const PostActionButtons(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(color: Colors.black),
-              children: [
-                TextSpan(text: "$username ", style: const TextStyle(fontWeight: FontWeight.bold)),
-                TextSpan(text: caption),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-      ],
-    );
-  }
-}
 
-// --- WIDGET PARA SA VIDEO POST ---
-class VideoPostWidget extends StatefulWidget {
-  final String username;
-  final String caption;
-  final String videoUrl;
-
-  const VideoPostWidget({super.key, required this.username, required this.caption, required this.videoUrl});
-
-  @override
-  State<VideoPostWidget> createState() => _VideoPostWidgetState();
-}
-
-class _VideoPostWidgetState extends State<VideoPostWidget> {
-  late VideoPlayerController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
-      ..initialize().then((_) => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          leading: CircleAvatar(
-            backgroundImage: NetworkImage("https://i.pravatar.cc/150?u=${widget.username}"),
-          ),
-          title: Text(widget.username, style: const TextStyle(fontWeight: FontWeight.bold)),
-          trailing: const Icon(Icons.more_horiz),
-        ),
-        GestureDetector(
-          onTap: () => setState(() => _controller.value.isPlaying ? _controller.pause() : _controller.play()),
+        // OVERLAY DETAILS (USERNAME & LIKES)
+        Positioned(
+          bottom: 0,
+          left: 0,
+          right: 0,
           child: Container(
-            color: Colors.black,
-            height: 300,
-            width: double.infinity,
-            child: _controller.value.isInitialized
-                ? Stack(
-              alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                colors: [
+                  Colors.black.withOpacity(0.7),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+            padding: const EdgeInsets.all(8),
+            child: Row(
               children: [
-                AspectRatio(aspectRatio: _controller.value.aspectRatio, child: VideoPlayer(_controller)),
-                if (!_controller.value.isPlaying)
-                  const Icon(Icons.play_circle_fill, size: 60, color: Colors.white70),
-              ],
-            )
-                : const Center(child: CircularProgressIndicator()),
-          ),
-        ),
-        const PostActionButtons(),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15),
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(color: Colors.black),
-              children: [
-                TextSpan(text: "${widget.username} ", style: const TextStyle(fontWeight: FontWeight.bold)),
-                TextSpan(text: widget.caption),
+                CircleAvatar(
+                  radius: 10,
+                  backgroundImage: NetworkImage(post['profilePic']),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    post['username'],
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Icon(Icons.favorite, color: Colors.white, size: 12),
+                const SizedBox(width: 2),
+                Text(
+                  post['likes'],
+                  style: const TextStyle(color: Colors.white, fontSize: 11),
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 20),
       ],
     );
   }
